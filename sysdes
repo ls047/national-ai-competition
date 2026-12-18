@@ -1,0 +1,1647 @@
+SYSTEM DESIGN DOCUMENT
+NATIONAL AI COMPETITION PLATFORM
+
+Version: 1.0 – MVP System Design
+Development Period: 2 Days
+Backend: ASP.NET Core Web API
+Frontend: Vue.js 3 + TypeScript
+Database: PostgreSQL
+ORM: Entity Framework Core
+
+
+==================================================
+1. PROJECT OVERVIEW
+==================================================
+
+1.1 Purpose
+
+The National AI Competition Platform is a centralized digital platform designed to manage the complete lifecycle of a national artificial intelligence competition involving teams from different Iraqi governorates.
+
+The platform provides a unified environment for:
+
+- Participant and team registration.
+- AI project submission and management.
+- Technical inspection and project verification.
+- Anonymous project evaluation.
+- Technical judging and scoring.
+- Competition administration.
+- Results publication.
+- Competition reporting.
+
+The platform supports two competition tracks:
+
+SOFTWARE TRACK:
+- Artificial intelligence applications.
+- Machine learning models.
+- Data analysis.
+- Computer vision.
+- Natural language processing.
+- AI-powered software systems.
+
+HARDWARE TRACK:
+- Robotics.
+- Smart devices.
+- Embedded systems.
+- AI-powered physical systems.
+
+1.2 System Objectives
+
+1. Centralize competition administration.
+2. Simplify team registration and project submission.
+3. Establish transparent and standardized evaluation procedures.
+4. Support anonymous judging.
+5. Provide technical analysis of submitted projects through IPAS.
+6. Maintain project submission history and version integrity.
+7. Manage online qualification and in-person final stages.
+8. Generate rankings, reports, and certificates.
+
+
+==================================================
+2. DEVELOPMENT STRATEGY
+==================================================
+
+The platform will be developed in two implementation phases.
+
+PHASE A: DEMONSTRATION MVP (2 DAYS)
+
+The MVP focuses on demonstrating the primary business workflow.
+
+Included functionality:
+
+- Authentication and role-based access.
+- Team registration.
+- Team member management.
+- Project submission.
+- Software and Hardware classification.
+- Project document and ZIP uploads.
+- Administration dashboard.
+- Technical review interface.
+- IPAS demonstration report.
+- Anonymous judging.
+- Evaluation and scoring.
+- Competition results dashboard.
+
+The MVP will use demonstration data and simulated technical analysis where advanced infrastructure is unavailable.
+
+PHASE B: FULL PRODUCTION PLATFORM
+
+Features to implement after the demonstration:
+
+- Real IPAS analysis engine.
+- Isolated code execution environments.
+- Judge0 integration.
+- gVisor sandboxing.
+- SonarQube and Semgrep integration.
+- JPlag similarity detection.
+- Trivy dependency scanning.
+- Wokwi hardware simulation.
+- Hidden dataset testing.
+- QR attendance.
+- On-site competition management.
+- Real-time notifications.
+- Certificate generation.
+- Advanced reporting and audit logs.
+
+The MVP architecture must accommodate these features without requiring a complete redesign.
+
+
+==================================================
+3. TECHNOLOGY STACK
+==================================================
+
+3.1 FRONTEND
+
+Vue.js 3:
+- Main frontend framework.
+- Composition API.
+- Single Page Application architecture.
+
+TypeScript:
+- Type safety.
+- Reusable interfaces.
+- Maintainable application structure.
+
+Vite:
+- Development server.
+- Production build tooling.
+
+Tailwind CSS:
+- UI styling.
+- Responsive layouts.
+- Design system.
+
+Pinia:
+- Authentication state.
+- User information.
+- Global application state.
+
+Vue Router:
+- Application routing.
+- Role-based navigation.
+- Protected pages.
+
+Axios:
+- HTTP communication with backend APIs.
+- Request and response interceptors.
+
+3.2 BACKEND
+
+ASP.NET Core Web API
+
+Responsibilities:
+- Authentication and authorization.
+- Business logic.
+- Competition management.
+- Team management.
+- Project submission.
+- Judging and scoring.
+- Results calculation.
+- IPAS integration.
+- File management.
+
+Entity Framework Core:
+- Database access.
+- Entity relationships.
+- Database migrations.
+- Query management.
+
+ASP.NET Core Identity:
+- User management.
+- Password hashing.
+- Authentication.
+- Role-based authorization.
+
+3.3 DATABASE
+
+PostgreSQL
+
+Main database for:
+- Users.
+- Teams.
+- Participants.
+- Projects.
+- Competition tracks.
+- Submissions.
+- Technical reviews.
+- Judges.
+- Evaluation criteria.
+- Scores.
+- Competition results.
+- Notifications.
+- Audit records.
+
+3.4 FILE STORAGE
+
+For the MVP:
+- Local server storage.
+- Separate directories for project files and documents.
+- Database references to uploaded files.
+
+For production:
+- MinIO or compatible object storage.
+- Private file buckets.
+- Restricted access.
+- File scanning.
+- Retention policies.
+
+3.5 ADDITIONAL TECHNOLOGIES
+
+Monaco Editor: Browser-based source code viewing.
+Judge0: Code execution integration.
+gVisor: Execution isolation.
+SonarQube: Code quality analysis.
+Semgrep: Security analysis.
+JPlag: Code similarity.
+Trivy: Dependency scanning.
+GitHub Linguist: Language detection.
+Wokwi: Hardware simulation.
+
+
+==================================================
+4. SYSTEM ARCHITECTURE
+==================================================
+
+4.1 ARCHITECTURE STYLE
+
+The initial system will follow a Modular Monolithic Architecture.
+
+The backend will be a single ASP.NET Core application divided into independent business modules.
+
+This approach provides:
+
+- Faster development.
+- Simpler deployment.
+- Easier debugging.
+- Clear separation of responsibilities.
+- Future migration possibilities to independent services.
+
+The IPAS engine and execution infrastructure will be separated from the main backend when implementing the production version.
+
+4.2 HIGH-LEVEL ARCHITECTURE
+
+USERS
+|
++-- Administrator
++-- Judge
++-- Participant
+|
+V
+VUE.JS FRONTEND
+|
+HTTPS / REST API
+|
+V
+ASP.NET CORE WEB API
+|
++-- Authentication Module
++-- User Management Module
++-- Team Management Module
++-- Project Management Module
++-- Technical Review Module
++-- IPAS Module
++-- Judging Module
++-- Results Module
++-- Notification Module
+|
++-------------------------+
+|                         |
+V                         V
+POSTGRESQL             FILE STORAGE
+|
++-- Users
++-- Teams
++-- Projects
++-- Submissions
++-- Reviews
++-- Evaluations
++-- IPAS Reports
++-- Results
++-- Audit Logs
+
+Future independent services:
+
+- IPAS Analysis Worker.
+- Code Execution Service.
+- Notification Service.
+- Hardware Simulation Service.
+
+4.3 BACKEND PROJECT STRUCTURE
+
+NationalAICompetition.sln
+
+src/
+
+NationalAICompetition.API/
+- Controllers/
+- Middleware/
+- Extensions/
+- Configuration/
+- Program.cs
+
+NationalAICompetition.Application/
+- Interfaces/
+- DTOs/
+- Services/
+- Validators/
+- Features/
+
+NationalAICompetition.Domain/
+- Entities/
+- Enums/
+- Common/
+
+NationalAICompetition.Infrastructure/
+- Persistence/
+- Identity/
+- Storage/
+- Repositories/
+- ExternalServices/
+
+tests/
+
+NationalAICompetition.Tests/
+
+LAYER RESPONSIBILITIES:
+
+API Layer:
+- HTTP endpoints.
+- Authentication middleware.
+- Request validation.
+- Response handling.
+
+Application Layer:
+- Business rules.
+- Use cases.
+- Service interfaces.
+- DTOs.
+
+Domain Layer:
+- Core entities.
+- Relationships.
+- Enums.
+- Domain rules.
+
+Infrastructure Layer:
+- PostgreSQL.
+- Entity Framework Core.
+- Identity.
+- File storage.
+- External integrations.
+
+
+==================================================
+5. USER ROLES AND PERMISSIONS
+==================================================
+
+The system will support five primary roles.
+
+5.1 SUPER ADMINISTRATOR
+
+Full system access.
+
+Permissions:
+- Manage users.
+- Manage administrators.
+- Configure competition.
+- Manage competition stages.
+- Manage tracks.
+- Assign judges.
+- View all submissions.
+- Approve final results.
+- Publish rankings.
+- Access system reports.
+
+5.2 ORGANIZATION ADMINISTRATOR
+
+Responsible for competition operations.
+
+Permissions:
+- Manage registrations.
+- Review teams.
+- Review submissions.
+- Request corrections.
+- Manage project statuses.
+- Manage judges and assignments.
+- Monitor technical inspections.
+- View competition statistics.
+
+5.3 TECHNICAL COMMITTEE
+
+Responsible for technical inspection.
+
+Permissions:
+- Access assigned projects.
+- Review submitted documents.
+- Inspect project files.
+- View IPAS reports.
+- Record technical observations.
+- Approve or reject technical submissions.
+
+5.4 JUDGE
+
+Responsible for project evaluation.
+
+Permissions:
+- View assigned projects.
+- Access anonymized project information.
+- Review technical reports.
+- Evaluate projects.
+- Submit scores.
+- Add comments.
+- Submit final evaluation.
+
+Judges must not see:
+- Participant personal information.
+- Team contact information.
+- Other judges' scores before evaluation is finalized.
+
+5.5 PARTICIPANT
+
+Responsible for competition participation.
+
+Permissions:
+- Register an account.
+- Create a team.
+- Add team members.
+- Select a competition track.
+- Submit a project.
+- Upload project documents.
+- Update submissions before the deadline.
+- Track project status.
+- Receive notifications.
+- View published results.
+
+5.6 PUBLIC VISITOR
+
+Read-only access.
+
+Permissions:
+- View competition information.
+- View rules and tracks.
+- View announcements.
+- View published finalists.
+- View final rankings.
+
+
+==================================================
+6. CORE SYSTEM MODULES
+==================================================
+
+6.1 AUTHENTICATION AND USER MANAGEMENT
+
+Handles user registration, login, session management, and authorization.
+
+Features:
+- Email-based account registration.
+- Login and logout.
+- Password hashing.
+- Role assignment.
+- Protected routes.
+- Account activation.
+- User profile management.
+
+MVP authentication will use ASP.NET Core Identity with JWT authentication.
+
+6.2 TEAM MANAGEMENT
+
+Participants must create or join a team.
+
+Team information:
+- Team name.
+- Team description.
+- Governorate.
+- Institution.
+- Team leader.
+- Team members.
+- Contact information.
+- Registration date.
+- Team status.
+
+A team can submit one competition project for the selected track.
+
+The team leader manages the team submission.
+
+6.3 PROJECT MANAGEMENT
+
+Every project belongs to one team and one competition track.
+
+Project information:
+- Project title.
+- Project description.
+- Problem statement.
+- Proposed solution.
+- AI technologies used.
+- Programming languages.
+- Frameworks and libraries.
+- AI models.
+- Project category.
+- Track.
+- Project documentation.
+- Demonstration video.
+- Source code archive.
+- Repository URL.
+- Submission version.
+
+Project statuses:
+- Draft.
+- Submitted.
+- Under Initial Review.
+- Needs Correction.
+- Approved.
+- Rejected.
+- Under Evaluation.
+- Qualified.
+- Not Qualified.
+
+The system must maintain submission timestamps and version history.
+
+6.4 TECHNICAL REVIEW MODULE
+
+The technical committee checks:
+- Required documents.
+- Project completeness.
+- Source code availability.
+- Operating instructions.
+- Actual AI usage.
+- Project track compatibility.
+- Technical requirements.
+
+The reviewer can:
+- Approve the submission.
+- Reject the submission with a reason.
+- Request corrections.
+- Add internal technical notes.
+
+6.5 IPAS MODULE
+
+Intelligent Project Analysis System.
+
+IPAS is an independent technical analysis subsystem responsible for generating structured reports about submitted projects.
+
+IPAS WORKFLOW:
+
+1. Receive the submitted project archive.
+2. Validate the uploaded archive.
+3. Extract project files safely.
+4. Identify programming languages.
+5. Identify libraries and frameworks.
+6. Analyze project structure.
+7. Inspect code quality.
+8. Detect potential security issues.
+9. Identify exposed secrets.
+10. Perform project similarity analysis.
+11. Calculate project fingerprint.
+12. Generate a technical analysis report.
+
+IPAS ANALYSIS COMPONENTS:
+
+A. LANGUAGE DETECTION
+
+GitHub Linguist identifies programming languages and their approximate distribution.
+
+B. CODE QUALITY
+
+SonarQube and Semgrep analyze source code for potential issues.
+
+C. SECURITY ANALYSIS
+
+Inspect:
+- Known vulnerabilities.
+- Exposed secrets.
+- Unsafe coding patterns.
+- Dependency vulnerabilities.
+
+D. SIMILARITY DETECTION
+
+JPlag compares projects and identifies potentially similar source code.
+
+Shared libraries and common frameworks should be excluded where possible.
+
+E. PROJECT FINGERPRINTING
+
+Generate SHA-256 hashes for submitted files and store the submission manifest.
+
+This supports version comparison but does not independently prove ownership or originality.
+
+F. PERFORMANCE TESTING
+
+For supported projects:
+- Response time.
+- Memory usage.
+- CPU consumption.
+- Execution status.
+
+G. AI MODEL EVALUATION
+
+Where applicable:
+- Accuracy.
+- Precision.
+- Recall.
+- Inference time.
+- Resource consumption.
+
+The system must use suitable datasets and metrics for each project type.
+
+IPAS REPORT:
+
+Each analyzed project receives a report containing:
+- Project identification code.
+- Detected languages.
+- Frameworks and libraries.
+- Source file statistics.
+- Code quality findings.
+- Security findings.
+- Similarity findings.
+- Fingerprint information.
+- Execution results.
+- Performance metrics.
+- Unavailable tests and their reasons.
+- Technical recommendations.
+
+IPAS is an assistance system. It must not independently determine final competition scores or make automatic accusations of plagiarism.
+
+MVP IMPLEMENTATION:
+
+For the two-day demo, IPAS will be represented by a functional analysis-report interface with simplified analysis data.
+
+The MVP should:
+- Accept a project archive.
+- Calculate its SHA-256 hash.
+- Read basic project file information.
+- Identify common file extensions.
+- Generate a structured demonstration report.
+- Display sample code quality and security findings.
+- Display simulated similarity and performance results, clearly labeled as simulated.
+
+Actual code execution and automated AI analysis will be implemented later.
+
+6.6 JUDGING AND EVALUATION MODULE
+
+The judging module provides anonymous project evaluation.
+
+Each project receives a unique project identification code.
+
+Example:
+NAIC-SW-001
+NAIC-HW-002
+
+EVALUATION CRITERIA:
+
+Innovation and Creativity: 20 points.
+AI Utilization: 20 points.
+Project Efficiency and Results: 15 points.
+Problem Solving and Social Impact: 15 points.
+Presentation and Documentation: 10 points.
+Track-Specific Technical Criteria: 20 points.
+
+TOTAL: 100 POINTS.
+
+EVALUATION PROCESS:
+
+1. Administrator assigns projects to judges.
+2. Judges access their assigned projects.
+3. Participant identities remain hidden.
+4. Judges review project information.
+5. Judges review IPAS reports.
+6. Judges enter scores for each criterion.
+7. Judges add technical comments.
+8. Judges submit their evaluations.
+9. The system calculates the average score.
+10. Authorized administrators review and approve the final results.
+
+SCORING FORMULA:
+
+Average Criterion Score =
+Sum of Judges' Scores / Number of Judges.
+
+Final Project Score =
+Sum of Average Criterion Scores.
+
+The system must validate that every criterion is scored within its allowed range.
+
+Tie-breaking rules and stage weighting must be configurable and approved before competition registration opens.
+
+6.7 COMPETITION MANAGEMENT MODULE
+
+Administrators can manage:
+- Competition name.
+- Competition description.
+- Registration opening date.
+- Registration closing date.
+- Submission deadline.
+- Competition tracks.
+- Qualification stage.
+- Final stage.
+- Evaluation criteria.
+- Maximum team members.
+- Competition announcements.
+
+6.8 RESULTS MANAGEMENT
+
+The results module provides:
+- Project rankings.
+- Software track rankings.
+- Hardware track rankings.
+- Qualified projects.
+- Finalists.
+- Winners.
+- Published results.
+
+Results must remain unpublished until approved by the authorized administration.
+
+6.9 NOTIFICATION MODULE
+
+The platform should notify participants about:
+- Registration confirmation.
+- Submission confirmation.
+- Missing documents.
+- Correction requests.
+- Technical review results.
+- Qualification status.
+- Competition schedules.
+- Final results.
+
+For the MVP, notifications can be implemented through an in-app notification center.
+
+Email and SMS integration can be added later.
+
+
+==================================================
+7. DATABASE DESIGN
+==================================================
+
+The database will use PostgreSQL with Entity Framework Core.
+
+7.1 MAIN ENTITIES
+
+USERS
+
+Id: UUID
+FullName: VARCHAR
+Email: VARCHAR
+PasswordHash: VARCHAR
+PhoneNumber: VARCHAR
+Role: ENUM
+IsActive: BOOLEAN
+CreatedAt: TIMESTAMP
+
+Authentication-specific fields can be managed by ASP.NET Core Identity.
+
+TEAMS
+
+Id: UUID
+Name: VARCHAR
+Description: TEXT
+Governorate: VARCHAR
+Institution: VARCHAR
+LeaderId: UUID
+Status: ENUM
+CreatedAt: TIMESTAMP
+
+TEAM_MEMBERS
+
+Id: UUID
+TeamId: UUID
+UserId: UUID
+MemberRole: VARCHAR
+JoinedAt: TIMESTAMP
+
+PROJECTS
+
+Id: UUID
+TeamId: UUID
+Title: VARCHAR
+Description: TEXT
+ProblemStatement: TEXT
+ProposedSolution: TEXT
+Track: ENUM
+Status: ENUM
+ProjectCode: VARCHAR
+CreatedAt: TIMESTAMP
+
+PROJECT_SUBMISSIONS
+
+Id: UUID
+ProjectId: UUID
+VersionNumber: INT
+SourceCodePath: VARCHAR
+DocumentationPath: VARCHAR
+VideoPath: VARCHAR
+RepositoryUrl: VARCHAR
+SHA256Hash: VARCHAR
+SubmittedAt: TIMESTAMP
+IsFinalVersion: BOOLEAN
+
+TECHNICAL_REVIEWS
+
+Id: UUID
+ProjectId: UUID
+ReviewerId: UUID
+Status: ENUM
+Notes: TEXT
+ReviewedAt: TIMESTAMP
+
+JUDGES
+
+Id: UUID
+UserId: UUID
+Specialization: VARCHAR
+IsActive: BOOLEAN
+
+JUDGE_ASSIGNMENTS
+
+Id: UUID
+ProjectId: UUID
+JudgeId: UUID
+AssignedAt: TIMESTAMP
+
+EVALUATION_CRITERIA
+
+Id: UUID
+Name: VARCHAR
+Description: TEXT
+MaxScore: DECIMAL
+Track: ENUM / NULL
+
+EVALUATIONS
+
+Id: UUID
+ProjectId: UUID
+JudgeId: UUID
+TotalScore: DECIMAL
+Comments: TEXT
+Status: ENUM
+SubmittedAt: TIMESTAMP
+
+EVALUATION_SCORES
+
+Id: UUID
+EvaluationId: UUID
+CriteriaId: UUID
+Score: DECIMAL
+Comment: TEXT
+
+IPAS_REPORTS
+
+Id: UUID
+ProjectId: UUID
+SubmissionId: UUID
+AnalysisStatus: ENUM
+Languages: JSONB
+Frameworks: JSONB
+CodeStatistics: JSONB
+SecurityFindings: JSONB
+SimilarityResults: JSONB
+PerformanceResults: JSONB
+SHA256Hash: VARCHAR
+ReportPath: VARCHAR
+CreatedAt: TIMESTAMP
+
+NOTIFICATIONS
+
+Id: UUID
+UserId: UUID
+Title: VARCHAR
+Message: TEXT
+IsRead: BOOLEAN
+CreatedAt: TIMESTAMP
+
+AUDIT_LOGS
+
+Id: UUID
+UserId: UUID
+Action: VARCHAR
+EntityType: VARCHAR
+EntityId: UUID
+Details: JSONB
+CreatedAt: TIMESTAMP
+
+7.2 ENTITY RELATIONSHIPS
+
+- One User can belong to multiple teams if competition rules permit.
+- One Team has multiple TeamMembers.
+- One Team can submit one Project.
+- One Project belongs to one Competition Track.
+- One Project has multiple ProjectSubmissions.
+- One Project can have multiple TechnicalReviews.
+- One Project can be assigned to multiple Judges.
+- One Judge can evaluate multiple Projects.
+- One Evaluation belongs to one Project and one Judge.
+- One Evaluation contains multiple EvaluationScores.
+- One Project can have multiple IPASReports.
+- One User can receive multiple Notifications.
+- User actions can generate AuditLogs.
+
+
+==================================================
+8. APPLICATION INTERFACE DESIGN
+==================================================
+
+The frontend will be one Vue.js application with role-based dashboards.
+
+8.1 PUBLIC WEBSITE
+
+Routes:
+
+/                     Home
+/competition          Competition Overview
+/tracks               Competition Tracks
+/rules                Competition Rules
+/announcements        Announcements
+/results              Published Results
+/login                Login
+/register             Registration
+
+Main sections:
+- Hero section.
+- Competition introduction.
+- Competition objectives.
+- Software and Hardware tracks.
+- Competition timeline.
+- Registration call to action.
+- Announcements.
+- Published winners.
+
+8.2 PARTICIPANT DASHBOARD
+
+Routes:
+
+/participant/dashboard
+/participant/team
+/participant/team/members
+/participant/project
+/participant/project/submit
+/participant/project/status
+/participant/notifications
+
+Dashboard components:
+- Welcome section.
+- Team information.
+- Registration status.
+- Project submission status.
+- Submission deadline.
+- Technical review status.
+- Qualification status.
+- Notifications.
+
+PROJECT SUBMISSION FORM:
+
+1. Project information.
+2. Problem statement.
+3. Proposed solution.
+4. Competition track.
+5. AI technologies.
+6. Programming languages.
+7. Project documentation.
+8. Demonstration video.
+9. Source code archive.
+10. Repository URL.
+11. Final confirmation.
+
+8.3 ADMINISTRATION DASHBOARD
+
+Routes:
+
+/admin/dashboard
+/admin/users
+/admin/teams
+/admin/projects
+/admin/projects/:id
+/admin/reviews
+/admin/judges
+/admin/assignments
+/admin/results
+/admin/competition-settings
+
+Dashboard statistics:
+- Total participants.
+- Total teams.
+- Total submitted projects.
+- Software projects.
+- Hardware projects.
+- Projects awaiting technical review.
+- Approved projects.
+- Qualified projects.
+- Governorate distribution.
+
+PROJECT MANAGEMENT TABLE:
+
+- Project code.
+- Project title.
+- Track.
+- Governorate.
+- Team.
+- Submission date.
+- Current status.
+- Actions.
+
+PROJECT DETAIL INTERFACE:
+
+- Project information.
+- Submitted documents.
+- Source code archive.
+- Technical review.
+- IPAS report.
+- Review history.
+- Status management.
+
+8.4 JUDGE DASHBOARD
+
+Routes:
+
+/judge/dashboard
+/judge/projects
+/judge/projects/:id
+/judge/evaluate/:id
+
+Dashboard:
+- Assigned projects.
+- Pending evaluations.
+- Completed evaluations.
+- Evaluation progress.
+
+PROJECT EVALUATION INTERFACE:
+
+- Project identification code.
+- Project description.
+- Problem and proposed solution.
+- AI implementation details.
+- Technical documentation.
+- IPAS technical report.
+- Evaluation criteria.
+- Score inputs.
+- Comments.
+- Submit evaluation.
+
+The judge interface must not expose team identities.
+
+8.5 RESULTS DASHBOARD
+
+Routes:
+
+/results
+/results/software
+/results/hardware
+/results/project/:code
+
+Display:
+- Final rankings.
+- Project identification codes.
+- Project names when authorized for publication.
+- Team names when authorized for publication.
+- Scores.
+- Competition track.
+- Winner classification.
+
+
+==================================================
+9. API DESIGN
+==================================================
+
+Base URL:
+
+/api/v1
+
+All endpoints return standardized JSON responses.
+
+9.1 AUTHENTICATION
+
+POST /auth/register
+POST /auth/login
+POST /auth/logout
+GET /auth/me
+POST /auth/refresh
+
+9.2 USERS
+
+GET /users
+GET /users/{id}
+POST /users
+PUT /users/{id}
+PATCH /users/{id}/status
+
+9.3 TEAMS
+
+POST /teams
+GET /teams
+GET /teams/{id}
+PUT /teams/{id}
+POST /teams/{id}/members
+DELETE /teams/{id}/members/{userId}
+GET /teams/{id}/members
+
+9.4 PROJECTS
+
+POST /projects
+GET /projects
+GET /projects/{id}
+PUT /projects/{id}
+POST /projects/{id}/submit
+GET /projects/{id}/submissions
+POST /projects/{id}/files
+GET /projects/{id}/status
+
+9.5 TECHNICAL REVIEWS
+
+GET /reviews
+GET /reviews/{projectId}
+POST /reviews/{projectId}
+PATCH /reviews/{projectId}/status
+
+9.6 IPAS
+
+POST /ipas/analyze/{submissionId}
+GET /ipas/reports/{projectId}
+GET /ipas/reports/{reportId}
+GET /ipas/reports/{reportId}/download
+
+9.7 JUDGING
+
+GET /judging/assignments
+GET /judging/projects/{projectCode}
+POST /judging/assignments
+POST /judging/evaluations
+GET /judging/evaluations/{projectId}
+
+9.8 RESULTS
+
+GET /results
+GET /results/software
+GET /results/hardware
+POST /results/calculate
+POST /results/publish
+GET /results/export
+
+9.9 DASHBOARD
+
+GET /dashboard/admin
+GET /dashboard/participant
+GET /dashboard/judge
+
+
+==================================================
+10. MAIN BUSINESS WORKFLOWS
+==================================================
+
+10.1 REGISTRATION WORKFLOW
+
+1. Participant opens the competition website.
+2. Participant creates an account.
+3. Participant verifies their account if verification is enabled.
+4. Participant logs into the system.
+5. Participant creates a team.
+6. Participant enters team information.
+7. Participant adds other team members.
+8. Team becomes registered.
+
+10.2 PROJECT SUBMISSION WORKFLOW
+
+1. Team leader opens the project submission page.
+2. Selects Software or Hardware.
+3. Enters project information.
+4. Uploads technical documentation.
+5. Uploads demonstration video.
+6. Uploads source code ZIP or provides a repository URL.
+7. System validates required fields and files.
+8. System calculates a SHA-256 fingerprint for the submitted archive.
+9. System creates a submission version.
+10. Project status becomes Submitted.
+
+10.3 TECHNICAL REVIEW WORKFLOW
+
+1. Administrator opens submitted projects.
+2. Technical committee reviews project details.
+3. Committee checks documentation and requirements.
+4. IPAS analysis is requested.
+5. Committee reviews the generated report.
+6. Committee approves, rejects, or requests corrections.
+7. Participant receives a notification.
+
+10.4 JUDGING WORKFLOW
+
+1. Administrator assigns projects to judges.
+2. System generates anonymous project codes.
+3. Judge opens assigned projects.
+4. Judge reviews project documentation and IPAS results.
+5. Judge evaluates all six criteria.
+6. System validates scores.
+7. Judge submits evaluation.
+8. System calculates average scores.
+9. Administration reviews final rankings.
+10. Authorized administrator approves results.
+
+10.5 QUALIFICATION WORKFLOW
+
+1. Technical review is completed.
+2. Judges submit evaluations.
+3. System calculates project scores.
+4. Administration reviews the ranking.
+5. Administration marks qualified projects.
+6. Participants receive qualification notifications.
+
+10.6 FINAL COMPETITION WORKFLOW
+
+For the production platform:
+
+1. Qualified teams receive final-stage instructions.
+2. QR codes are generated for teams.
+3. Attendance is recorded.
+4. Projects are assigned to presentation locations.
+5. Teams demonstrate their projects.
+6. Technical committee performs practical testing.
+7. Teams receive direct technical challenges.
+8. Final judges submit scores.
+9. System calculates final rankings.
+10. Administration approves and publishes results.
+
+
+==================================================
+11. SECURITY REQUIREMENTS
+==================================================
+
+Security is a critical part of the platform because participants upload executable source code and project archives.
+
+11.1 AUTHENTICATION
+
+- Passwords must be hashed.
+- JWT authentication.
+- Role-based authorization.
+- Protected API endpoints.
+- Account activation and deactivation.
+- Token expiration and refresh policies.
+
+11.2 FILE UPLOAD SECURITY
+
+- Restrict file extensions.
+- Validate MIME types and file signatures.
+- Limit file size.
+- Generate server-side filenames.
+- Scan uploaded files.
+- Protect against malicious archives.
+- Prevent path traversal.
+- Store files outside the public web root.
+- Restrict downloads by user permissions.
+
+11.3 EXECUTION SECURITY
+
+The production system must never execute participant code on the main application server.
+
+Use:
+- Isolated execution workers.
+- gVisor or an equivalent sandbox.
+- CPU limits.
+- Memory limits.
+- Execution time limits.
+- Network restrictions.
+- Temporary execution environments.
+- Automatic environment cleanup.
+
+11.4 ANONYMOUS JUDGING
+
+- Judges access projects through project codes.
+- Participant details remain restricted.
+- Evaluation permissions are enforced by the backend.
+- Judges cannot access other judges' unfinished evaluations.
+- Conflicts of interest are recorded.
+- Evaluation changes are audited.
+
+11.5 DATA PROTECTION
+
+- Private project storage.
+- Restricted database access.
+- HTTPS.
+- Database backups.
+- Audit logs.
+- Retention policies.
+- Restricted access to source code.
+
+
+==================================================
+12. TWO-DAY MVP IMPLEMENTATION PLAN
+==================================================
+
+DAY 1 – FOUNDATION AND CORE WORKFLOW
+
+TASK 1: PROJECT INITIALIZATION
+
+- Create ASP.NET Core solution.
+- Create Vue.js 3 application.
+- Configure PostgreSQL.
+- Configure Entity Framework Core.
+- Create initial database migrations.
+- Configure frontend/backend communication.
+
+TASK 2: AUTHENTICATION
+
+- Login.
+- Registration.
+- Identity configuration.
+- Role management.
+- Protected routes.
+
+TASK 3: TEAM MANAGEMENT
+
+- Create team.
+- Add team members.
+- Store governorate and institution.
+- Display team information.
+
+TASK 4: PROJECT SUBMISSION
+
+- Create project form.
+- Software and Hardware selection.
+- Upload documentation.
+- Upload ZIP archive.
+- Save repository URL.
+- Generate project code.
+- Calculate SHA-256 hash.
+- Save submission version.
+
+TASK 5: BASIC ADMINISTRATION
+
+- Admin dashboard.
+- View teams.
+- View projects.
+- View submission details.
+- Update project status.
+
+DAY 1 DELIVERABLE:
+
+A working application where participants can register, create teams, submit projects, and administrators can review submissions.
+
+DAY 2 – IPAS, JUDGING AND RESULTS
+
+TASK 1: IPAS DEMONSTRATION
+
+- Create IPAS report model.
+- Read project archive metadata.
+- Identify programming languages using file extensions.
+- Calculate archive fingerprint.
+- Generate demonstration technical findings.
+- Display technical report.
+
+TASK 2: TECHNICAL REVIEW
+
+- Create technical review interface.
+- Approve submissions.
+- Request corrections.
+- Reject submissions.
+- Save review comments.
+
+TASK 3: JUDGING
+
+- Create judge accounts.
+- Assign projects.
+- Generate anonymous project codes.
+- Create evaluation form.
+- Implement all six evaluation criteria.
+- Save judge evaluations.
+- Calculate average scores.
+
+TASK 4: RESULTS
+
+- Calculate project rankings.
+- Separate Software and Hardware rankings.
+- Create results dashboard.
+- Allow administrator approval.
+- Publish results.
+
+TASK 5: FINAL DEMO PREPARATION
+
+- Create demonstration accounts.
+- Add sample teams.
+- Add sample projects.
+- Add sample IPAS reports.
+- Add sample evaluations.
+- Test complete workflows.
+- Prepare the demonstration environment.
+
+DAY 2 DELIVERABLE:
+
+A working end-to-end demonstration of the national competition management workflow.
+
+
+==================================================
+13. MVP SCOPE AND PRIORITIES
+==================================================
+
+AUTHENTICATION:
+Critical – Real implementation.
+
+ROLE MANAGEMENT:
+Critical – Real implementation.
+
+TEAM REGISTRATION:
+Critical – Real implementation.
+
+TEAM MEMBERS:
+High – Real implementation.
+
+PROJECT SUBMISSION:
+Critical – Real implementation.
+
+FILE UPLOADS:
+Critical – Real implementation.
+
+PROJECT STATUS:
+Critical – Real implementation.
+
+ADMIN DASHBOARD:
+Critical – Real implementation.
+
+TECHNICAL REVIEW:
+High – Real implementation.
+
+IPAS:
+High – Simplified implementation.
+
+SHA-256:
+High – Real implementation.
+
+ANONYMOUS JUDGING:
+Critical – Real implementation.
+
+EVALUATION SCORING:
+Critical – Real implementation.
+
+RESULTS:
+Critical – Real implementation.
+
+QR ATTENDANCE:
+Low – Future implementation.
+
+ONLINE IDE:
+Low – Future implementation.
+
+JUDGE0 EXECUTION:
+Low – Future implementation.
+
+GVISOR SANDBOX:
+Low – Future implementation.
+
+SONARQUBE:
+Low – Future implementation.
+
+JPLAG:
+Low – Future implementation.
+
+WOKWI:
+Low – Future implementation.
+
+HIDDEN AI DATASETS:
+Low – Future implementation.
+
+CERTIFICATES:
+Low – Future implementation.
+
+EMAIL/SMS:
+Low – Future implementation.
+
+
+==================================================
+14. DEMONSTRATION SCENARIO
+==================================================
+
+The demo should follow one complete competition scenario.
+
+STEP 1 – PARTICIPANT
+
+Log in as a participant.
+
+Create a team:
+
+Team Name: Andromeda AI
+Governorate: Baghdad
+Institution: University
+
+Create a project:
+
+Project Name: Smart AI Detection System
+Track: Software
+
+Upload a sample ZIP archive and technical documentation.
+
+Submit the project.
+
+STEP 2 – ADMINISTRATOR
+
+Log in as an administrator.
+
+Open the administration dashboard.
+
+Show:
+- Total teams.
+- Total projects.
+- Software and Hardware distribution.
+- Submitted projects.
+- Pending technical reviews.
+
+Open the submitted project.
+
+Change its status to Under Initial Review.
+
+STEP 3 – IPAS
+
+Open the IPAS section.
+
+Run the demonstration analysis.
+
+Show:
+- Detected programming languages.
+- Project file statistics.
+- SHA-256 fingerprint.
+- Code quality findings.
+- Security findings.
+- Similarity indicators.
+- Technical recommendations.
+
+Clearly distinguish simulated findings from actual executed tests.
+
+STEP 4 – TECHNICAL COMMITTEE
+
+Review the project.
+
+Check the documentation and IPAS report.
+
+Approve the project for judging.
+
+STEP 5 – JUDGE
+
+Log in using a judge account.
+
+Open the assigned project.
+
+Show the anonymous project identification code.
+
+Evaluate the project using the six evaluation criteria.
+
+Submit the evaluation.
+
+STEP 6 – RESULTS
+
+Return to the administrator dashboard.
+
+Show the project's calculated score.
+
+Display the Software and Hardware rankings.
+
+Approve and publish the results.
+
+
+==================================================
+15. PRODUCTION ROADMAP
+==================================================
+
+PHASE 1 – PLATFORM COMPLETION
+
+- Complete user and team management.
+- Advanced registration validation.
+- Competition configuration.
+- Submission deadlines.
+- Version management.
+- Notifications.
+- Audit logs.
+
+PHASE 2 – IPAS DEVELOPMENT
+
+- Real language detection.
+- SonarQube integration.
+- Semgrep integration.
+- JPlag integration.
+- Trivy integration.
+- Technical report generation.
+- AI-powered judging assistant.
+
+PHASE 3 – EXECUTION INFRASTRUCTURE
+
+- Judge0 deployment.
+- gVisor isolation.
+- Execution worker management.
+- Resource limitations.
+- Hardware simulation.
+- Hidden dataset evaluation.
+
+PHASE 4 – PHYSICAL COMPETITION
+
+- QR code generation.
+- Attendance management.
+- Room assignment.
+- Presentation schedules.
+- Live technical challenges.
+- Final-stage scoring.
+
+PHASE 5 – REPORTING AND OPERATIONS
+
+- PDF reports.
+- Excel exports.
+- Digital certificates.
+- Public results.
+- Advanced dashboards.
+- Monitoring and backup infrastructure.
+
+
+==================================================
+16. IMPORTANT IMPLEMENTATION DECISIONS
+==================================================
+
+1. The MVP will use a modular monolithic backend instead of microservices.
+2. One Vue.js application will support all user roles.
+3. PostgreSQL will be the primary relational database.
+4. File storage will be separated from database records.
+5. All project submissions will be versioned.
+6. SHA-256 will be used to verify submission integrity.
+7. Anonymous judging will be enforced by backend authorization, not merely by hiding frontend fields.
+8. IPAS will initially provide a simplified technical report.
+9. Participant code will never be executed on the main application server.
+10. Judges will submit independent evaluations.
+11. Results will require administrative approval before publication.
+12. All advanced analysis and execution components will be integrated incrementally.
+
+
+==================================================
+17. FINAL DELIVERABLE
+==================================================
+
+The two-day demonstration must deliver a functional web application containing:
+
+- Public competition website.
+- Participant dashboard.
+- Administrator dashboard.
+- Judge dashboard.
+- Team registration.
+- Project submission.
+- File upload management.
+- Technical review.
+- IPAS demonstration.
+- Anonymous project evaluation.
+- Automatic score calculation.
+- Competition rankings.
+- Results publication.
+
+FINAL OBJECTIVE:
+
+Demonstrate a complete, centralized national AI competition management platform that can be expanded into the full system described in the original proposal.
+
+IMPORTANT:
+
+The MVP demonstrates the platform's business workflows and interfaces. It is not yet a production-ready environment for executing untrusted participant code or conducting automated AI model validation.

@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: naic
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        fromDatabase:
+          name: naic-db
+          property: connectionString
+      - key: Jwt__Key
+        generateValue: true
+
+databases:
+  - name: naic-db
+    plan: free
+    databaseName: naic
+    user: naic

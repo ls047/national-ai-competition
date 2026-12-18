@@ -1,0 +1,11 @@
+@NationalAICompetition.API_HostAddress = http://localhost:5122
+
+GET {{NationalAICompetition.API_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{NationalAICompetition.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

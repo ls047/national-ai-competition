@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NationalAICompetition.Domain/NationalAICompetition.Domain.csproj" />
+    <Project Path="src/NationalAICompetition.Application/NationalAICompetition.Application.csproj" />
+    <Project Path="src/NationalAICompetition.Infrastructure/NationalAICompetition.Infrastructure.csproj" />
+    <Project Path="src/NationalAICompetition.API/NationalAICompetition.API.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NationalAICompetition.Tests/NationalAICompetition.Tests.csproj" />
+  </Folder>
+</Solution>
